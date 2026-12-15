@@ -3,30 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#070b14" />
-  <title>KaranDrop Ultra — Fast P2P & App Hub</title>
+  <meta name="theme-color" content="#0b0f19" />
+  <title>AirLink — Instant Device Transfer</title>
   <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0f172a;
-      --card: #131c31;
-      --card-2: #192540;
-      --border: rgba(148, 163, 184, 0.14);
-      --primary: #3b82f6;
-      --primary-glow: rgba(59, 130, 246, 0.35);
-      --accent: #10b981;
-      --warn: #f59e0b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #0b0f19;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --accent: #0a84ff;
+      --accent-soft: rgba(10, 132, 255, 0.14);
+      --success: #30d158;
+      --warn: #ff9f0a;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -38,31 +37,28 @@
       justify-content: center;
     }
 
-    /* Mobile App Shell */
-    .app-shell {
+    .app {
       width: 100%;
-      max-width: 480px;
+      max-width: 460px;
       min-height: 100vh;
-      background: linear-gradient(180deg, #0c1426 0%, var(--bg) 35%);
+      background: var(--bg);
       display: flex;
       flex-direction: column;
       position: relative;
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
     }
 
-    /* Top App Bar */
-    .app-header {
+    /* Top Bar */
+    .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(12, 20, 38, 0.9);
-      backdrop-filter: blur(14px);
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 14px 18px;
+      background: rgba(11, 15, 25, 0.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
     }
 
     .brand {
@@ -71,416 +67,390 @@
       gap: 10px;
     }
 
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(160deg, #38bdf8, var(--accent));
       display: grid;
       place-items: center;
-      font-weight: 800;
-      font-size: 1.1rem;
-      color: #04101f;
-      box-shadow: 0 6px 18px var(--primary-glow);
+      box-shadow: 0 4px 16px rgba(10, 132, 255, 0.35);
     }
 
-    .brand-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      letter-spacing: -0.2px;
+    .logo-mark svg {
+      width: 18px;
+      height: 18px;
+      fill: #ffffff;
     }
 
-    .brand-sub {
-      font-size: 0.7rem;
+    .brand-name {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-status {
+      font-size: 0.72rem;
       color: var(--muted);
     }
 
-    .conn-pill {
-      display: flex;
+    .status-chip {
+      display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.14);
-      color: #fbbf24;
-      border: 1px solid rgba(245, 158, 11, 0.25);
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: rgba(255, 159, 10, 0.14);
+      color: var(--warn);
     }
 
-    .conn-pill.online {
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border-color: rgba(16, 185, 129, 0.35);
+    .status-chip.connected {
+      background: rgba(48, 209, 88, 0.14);
+      color: var(--success);
     }
 
-    .dot {
-      width: 7px;
-      height: 7px;
+    .status-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: currentColor;
     }
 
-    /* Main Content Area */
-    .app-body {
+    /* Content */
+    .content {
       flex: 1;
-      padding: 14px 14px 86px 14px;
+      padding: 16px 16px 88px 16px;
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    .tab-view {
+    .screen {
       display: none;
       flex-direction: column;
       gap: 14px;
     }
 
-    .tab-view.active {
+    .screen.active {
       display: flex;
-      animation: fadeIn 0.18s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 14px;
+      padding: 16px;
     }
 
-    .section-label {
-      font-size: 0.72rem;
-      font-weight: 700;
+    .card-title {
+      font-size: 0.75rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.06em;
       color: var(--muted);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .pair-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.25fr;
-      gap: 10px;
-    }
-
-    .code-box {
-      background: var(--surface);
-      border: 1px dashed rgba(52, 211, 153, 0.45);
-      border-radius: 14px;
-      padding: 10px;
+    /* AirDrop-style Proximity / Pair Stage */
+    .proximity-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
+      padding: 14px 8px;
+      position: relative;
     }
 
-    .code-val {
-      font-size: 1.55rem;
+    .pulse-ring {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1px solid rgba(10, 132, 255, 0.35);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .pulse-ring.active::after {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 1px solid rgba(48, 209, 88, 0.45);
+      animation: ripple 1.8s infinite ease-out;
+    }
+
+    @keyframes ripple {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    .device-code {
+      font-size: 1.75rem;
       font-weight: 800;
-      letter-spacing: 3px;
-      color: #34d399;
+      letter-spacing: 0.16em;
+      color: var(--text);
+      margin-top: 4px;
       user-select: all;
     }
 
-    .code-hint {
-      font-size: 0.68rem;
+    .sub-note {
+      font-size: 0.78rem;
       color: var(--muted);
-      margin-top: 2px;
+      max-width: 300px;
+      line-height: 1.4;
+      margin-top: 4px;
     }
 
-    .connect-col {
+    .pair-row {
       display: flex;
-      flex-direction: column;
       gap: 8px;
+      margin-top: 14px;
+      width: 100%;
     }
 
     input, select {
       width: 100%;
-      background: var(--surface);
+      background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: 12px;
       font-size: 0.9rem;
       outline: none;
     }
 
     input:focus, select:focus {
-      border-color: var(--primary);
+      border-color: var(--accent);
     }
 
     .btn {
       border: none;
       border-radius: 12px;
-      padding: 11px 14px;
-      font-weight: 700;
+      padding: 11px 16px;
       font-size: 0.85rem;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      gap: 7px;
+      transition: opacity 0.15s ease, transform 0.12s ease;
     }
 
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-accent { background: var(--accent); color: #052e16; }
-    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-primary { background: var(--accent); color: #ffffff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 
-    /* Drop / Picker Area */
-    .picker-box {
-      background: linear-gradient(145deg, rgba(59, 130, 246, 0.12), rgba(16, 185, 129, 0.07));
-      border: 1.5px dashed rgba(96, 165, 250, 0.45);
+    /* Drop Zone */
+    .drop-area {
+      background: linear-gradient(180deg, rgba(10, 132, 255, 0.1), rgba(17, 24, 39, 0.6));
+      border: 1px dashed rgba(10, 132, 255, 0.45);
       border-radius: 18px;
-      padding: 20px 14px;
+      padding: 22px 14px;
       text-align: center;
-      cursor: pointer;
     }
 
-    .picker-box.drag {
-      border-color: var(--accent);
-      background: rgba(16, 185, 129, 0.14);
+    .drop-area.drag {
+      border-color: var(--success);
+      background: rgba(48, 209, 88, 0.08);
     }
 
-    .picker-title {
-      font-size: 0.98rem;
-      font-weight: 800;
+    .drop-title {
+      font-size: 0.96rem;
+      font-weight: 700;
       margin-bottom: 4px;
     }
 
-    .picker-sub {
+    .drop-desc {
       font-size: 0.76rem;
       color: var(--muted);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
-    .picker-actions {
+    .btn-group {
       display: flex;
       gap: 8px;
       justify-content: center;
       flex-wrap: wrap;
     }
 
-    /* Telemetry */
-    .metrics-row {
+    /* Progress & Queue */
+    .stats-3 {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
+      margin-bottom: 12px;
     }
 
-    .metric {
-      background: var(--surface);
+    .stat-box {
+      background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px 8px;
       text-align: center;
     }
 
-    .metric-num {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #60a5fa;
+    .stat-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
     }
 
-    .metric-lbl {
-      font-size: 0.66rem;
+    .stat-label {
+      font-size: 0.68rem;
       color: var(--muted);
       margin-top: 2px;
     }
 
-    .bar-track {
+    .progress-rail {
       width: 100%;
-      height: 10px;
-      background: var(--surface);
+      height: 8px;
+      background: var(--bg);
       border-radius: 999px;
       overflow: hidden;
-      border: 1px solid var(--border);
+      margin-bottom: 12px;
     }
 
-    .bar-fill {
+    .progress-bar {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--primary), var(--accent));
+      background: linear-gradient(90deg, var(--accent), var(--success));
       transition: width 0.12s linear;
     }
 
-    .queue-list {
-      max-height: 230px;
+    .transfer-log {
+      max-height: 220px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
 
-    .queue-item {
+    .log-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      background: var(--surface);
-      border: 1px solid rgba(148, 163, 184, 0.08);
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
       font-size: 0.78rem;
     }
 
-    .queue-name {
+    .log-name {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-weight: 600;
+      font-weight: 500;
     }
 
-    .queue-tag {
+    .log-state {
       font-size: 0.7rem;
-      font-weight: 700;
-      color: #34d399;
+      font-weight: 600;
+      color: var(--success);
       flex-shrink: 0;
     }
 
-    /* WhatsApp Style Chat */
-    .chat-card {
+    /* Chat */
+    .chat-box {
       display: flex;
       flex-direction: column;
-      height: calc(100vh - 150px);
-      min-height: 420px;
-      padding: 12px;
+      height: calc(100vh - 160px);
+      min-height: 400px;
     }
 
-    .chat-messages {
+    .msg-stream {
       flex: 1;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      padding: 4px 2px 10px 2px;
+      padding-bottom: 10px;
     }
 
-    .msg {
-      max-width: 82%;
+    .bubble {
+      max-width: 80%;
       padding: 9px 12px;
-      border-radius: 14px;
+      border-radius: 15px;
       font-size: 0.85rem;
-      line-height: 1.38;
+      line-height: 1.4;
       word-break: break-word;
     }
 
-    .msg.me {
+    .bubble.out {
       align-self: flex-end;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #fff;
+      background: var(--accent);
+      color: #ffffff;
       border-bottom-right-radius: 4px;
     }
 
-    .msg.peer {
+    .bubble.in {
       align-self: flex-start;
-      background: var(--card-2);
+      background: var(--surface-2);
       color: var(--text);
-      border: 1px solid var(--border);
       border-bottom-left-radius: 4px;
     }
 
-    .msg-time {
-      font-size: 0.63rem;
-      opacity: 0.72;
+    .bubble-time {
+      font-size: 0.62rem;
+      opacity: 0.75;
       margin-top: 3px;
       text-align: right;
     }
 
-    .quick-replies {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-    }
-
-    .chip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.72rem;
-      padding: 5px 10px;
-      border-radius: 999px;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .chip:hover { color: var(--text); border-color: var(--primary); }
-
-    .chat-input-row {
+    .chat-form {
       display: flex;
       gap: 8px;
-      padding-top: 8px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
     }
 
-    /* Apps & Games Hub */
-    .filter-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .app-grid {
+    /* Catalog */
+    .catalog-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .app-tile {
+    .catalog-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-    }
-
-    .app-meta {
-      display: flex;
-      align-items: center;
       gap: 10px;
-      min-width: 0;
-    }
-
-    .app-emblem {
-      width: 42px;
-      height: 42px;
+      background: var(--bg);
+      border: 1px solid var(--border);
       border-radius: 12px;
-      background: var(--card-2);
-      display: grid;
-      place-items: center;
-      font-size: 1.25rem;
-      flex-shrink: 0;
+      padding: 11px 12px;
     }
 
-    .app-name {
-      font-size: 0.88rem;
-      font-weight: 700;
+    .item-title {
+      font-size: 0.86rem;
+      font-weight: 600;
     }
 
-    .app-desc {
+    .item-meta {
       font-size: 0.72rem;
       color: var(--muted);
       margin-top: 2px;
     }
 
-    /* Bottom Navigation Bar (Mobile App Feel) */
-    .bottom-nav {
+    /* Bottom Bar */
+    .tabbar {
       position: fixed;
       bottom: 0;
       left: 50%;
       transform: translateX(-50%);
       width: 100%;
-      max-width: 480px;
-      background: rgba(10, 16, 31, 0.94);
-      backdrop-filter: blur(16px);
+      max-width: 460px;
+      background: rgba(11, 15, 25, 0.92);
+      backdrop-filter: blur(18px);
       border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -488,232 +458,210 @@
       z-index: 30;
     }
 
-    .nav-btn {
+    .tab-btn {
       background: transparent;
       border: none;
       color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      font-size: 0.7rem;
-      font-weight: 700;
+      gap: 4px;
       padding: 5px;
       border-radius: 10px;
       cursor: pointer;
     }
 
-    .nav-btn.active {
-      color: #60a5fa;
-      background: rgba(59, 130, 246, 0.12);
-    }
-
-    .nav-ico { font-size: 1.15rem; }
-
-    .founder-tag {
-      text-align: center;
-      font-size: 0.65rem;
-      color: rgba(148, 163, 184, 0.35);
-      padding-top: 4px;
+    .tab-btn.active {
+      color: var(--accent);
+      background: var(--accent-soft);
     }
   </style>
 </head>
 <body>
-  <div class="app-shell" data-founder="Karan Nag">
-    <!-- Top Header -->
-    <header class="app-header">
+  <div class="app">
+    <header class="topbar">
       <div class="brand">
-        <div class="brand-icon">K</div>
+        <div class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2L4.5 9.5l1.4 1.4L11 5.8V17h2V5.8l5.1 5.1 1.4-1.4L12 2zm-7 17v2h14v-2H5z"/>
+          </svg>
+        </div>
         <div>
-          <div class="brand-title">KaranDrop Ultra</div>
-          <div class="brand-sub" id="statusSub">Connecting to P2P network...</div>
+          <div class="brand-name">AirLink</div>
+          <div class="brand-status" id="netStatus">Initializing peer link...</div>
         </div>
       </div>
-      <div class="conn-pill" id="connPill">
-        <span class="dot"></span>
-        <span id="connLabel">Offline</span>
+      <div class="status-chip" id="connChip">
+        <span class="status-dot"></span>
+        <span id="connText">Standby</span>
       </div>
     </header>
 
-    <!-- Body -->
-    <main class="app-body">
-      <!-- Pairing Card (Always accessible at top of Transfer/Chat) -->
-      <section class="card" id="pairCard">
-        <div class="section-label">Device Pairing (Local or Remote)</div>
-        <div class="pair-grid">
-          <div class="code-box">
-            <div class="code-val" id="myCode">----</div>
-            <div class="code-hint">Your 4-Digit ID</div>
+    <main class="content">
+      <!-- SCREEN 1: AIRDROP-STYLE TRANSFER -->
+      <section class="screen active" id="screen-transfer">
+        <div class="card">
+          <div class="proximity-stage">
+            <div class="pulse-ring" id="pulseRing">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                <circle cx="12" cy="20" r="1"/>
+              </svg>
+            </div>
+            <div style="font-size: 0.74rem; color: var(--muted); font-weight: 600;">DEVICE ID</div>
+            <div class="device-code" id="localCode">----</div>
+            <div class="sub-note">
+              Keep devices close or connect from anywhere. Enter the other device's ID to link instantly.
+            </div>
+            <div class="pair-row">
+              <input type="text" id="remoteCode" placeholder="Target ID" maxlength="6" inputmode="numeric" />
+              <button class="btn btn-primary" id="linkBtn" onclick="linkDevice()">Link</button>
+            </div>
           </div>
-          <div class="connect-col">
-            <input type="text" id="targetCodeInput" placeholder="Enter Peer ID" maxlength="6" inputmode="numeric" />
-            <button class="btn btn-primary" id="connectBtn" onclick="connectPeer()">Connect Device</button>
+        </div>
+
+        <div class="drop-area" id="dropArea">
+          <div class="drop-title">Drop or Choose Files to Send</div>
+          <div class="drop-desc">Saves directly to Downloads folder — no archive step required</div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="document.getElementById('filePicker').click()">Select Files</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('dirPicker').click()">Select Folder</button>
+          </div>
+          <input type="file" id="filePicker" multiple hidden onchange="sendBatch(this.files); this.value='';" />
+          <input type="file" id="dirPicker" webkitdirectory directory multiple hidden onchange="sendBatch(this.files); this.value='';" />
+        </div>
+
+        <div class="card">
+          <div class="stats-3">
+            <div class="stat-box">
+              <div class="stat-val" id="statFiles">0 / 0</div>
+              <div class="stat-label">Completed</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statRate">0 MB/s</div>
+              <div class="stat-label">Throughput</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-val" id="statEta">--:--</div>
+              <div class="stat-label">Remaining</div>
+            </div>
+          </div>
+          <div class="progress-rail">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <div class="transfer-log" id="transferLog">
+            <div class="log-row">
+              <span class="log-name" style="color: var(--muted);">Ready to transfer files directly to Downloads.</span>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 1: TRANSFER -->
-      <div class="tab-view active" id="tab-transfer">
-        <div class="picker-box" id="pickerBox">
-          <div class="picker-title">Direct File & Folder Sender</div>
-          <div class="picker-sub">No ZIP needed — files save directly into Downloads folder</div>
-          <div class="picker-actions">
-            <button class="btn btn-accent" onclick="document.getElementById('multiFileInput').click()">
-              Select Files (300+)
-            </button>
-            <button class="btn btn-ghost" onclick="document.getElementById('folderInput').click()">
-              Select Folder
-            </button>
+      <!-- SCREEN 2: DIRECT CHAT -->
+      <section class="screen" id="screen-chat">
+        <div class="card chat-box">
+          <div class="card-title">Direct Messages</div>
+          <div class="msg-stream" id="msgStream">
+            <div class="bubble in">
+              Direct peer messaging is active once both devices are linked.
+              <div class="bubble-time">System</div>
+            </div>
           </div>
-          <input type="file" id="multiFileInput" multiple hidden onchange="sendFiles(this.files); this.value='';" />
-          <input type="file" id="folderInput" webkitdirectory directory multiple hidden onchange="sendFiles(this.files); this.value='';" />
+          <div class="chat-form">
+            <input type="text" id="msgInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+          </div>
         </div>
+      </section>
 
+      <!-- SCREEN 3: APPS & GAMES -->
+      <section class="screen" id="screen-apps">
         <div class="card">
-          <div class="metrics-row" style="margin-bottom: 10px;">
-            <div class="metric">
-              <div class="metric-num" id="mCount">0 / 0</div>
-              <div class="metric-lbl">Files Done</div>
-            </div>
-            <div class="metric">
-              <div class="metric-num" id="mSpeed">0 MB/s</div>
-              <div class="metric-lbl">Speed</div>
-            </div>
-            <div class="metric">
-              <div class="metric-num" id="mEta">--:--</div>
-              <div class="metric-lbl">Est. Time</div>
-            </div>
-          </div>
-          <div class="bar-track" style="margin-bottom: 10px;">
-            <div class="bar-fill" id="progressBar"></div>
-          </div>
-          <div class="queue-list" id="queueList">
-            <div class="queue-item">
-              <span class="queue-name" style="color: var(--muted);">Direct download mode active. Select files to start.</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 2: WHATSAPP-STYLE CHAT -->
-      <div class="tab-view" id="tab-chat">
-        <div class="card chat-card">
-          <div class="section-label" style="margin-bottom: 6px;">Direct P2P Chat</div>
-          <div class="chat-messages" id="chatMessages">
-            <div class="msg peer">
-              Connected devices can chat directly here without saving chat history on any server.
-              <div class="msg-time">System</div>
-            </div>
-          </div>
-          <div class="quick-replies">
-            <span class="chip" onclick="sendQuick('Ready for transfer!')">Ready for transfer!</span>
-            <span class="chip" onclick="sendQuick('Batch bhej diya')">Batch bhej diya</span>
-            <span class="chip" onclick="sendQuick('Downloads check karo')">Downloads check karo</span>
-            <span class="chip" onclick="sendQuick('Speed kitni aa rahi hai?')">Speed kitni aa rahi hai?</span>
-          </div>
-          <div class="chat-input-row">
-            <input type="text" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendChat()" />
-            <button class="btn btn-accent" onclick="sendChat()">Send</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 3: APPS & GAMES HUB -->
-      <div class="tab-view" id="tab-apps">
-        <div class="card">
-          <div class="section-label">Apps & Games Hub</div>
-          <div class="filter-row">
-            <input type="text" id="appSearch" placeholder="Search apps or games..." oninput="renderApps()" />
-            <select id="appCategory" style="max-width: 135px;" onchange="renderApps()">
+          <div class="card-title">Apps & Games</div>
+          <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+            <input type="text" id="filterInput" placeholder="Filter by name..." oninput="renderItems()" />
+            <select id="typeFilter" style="max-width: 120px;" onchange="renderItems()">
               <option value="all">All</option>
               <option value="app">Apps</option>
               <option value="game">Games</option>
             </select>
           </div>
-          <div class="app-grid" id="appGrid"></div>
+          <div class="catalog-list" id="catalogList"></div>
         </div>
 
         <div class="card">
-          <div class="section-label">Send Any Installed APK / Setup File</div>
-          <p style="font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;">
-            Apne device ka koi bhi <b>.apk</b>, <b>.exe</b>, ya <b>.zip</b> game/app file chunein—seedhe doosre device ke Downloads mein jayega.
-          </p>
-          <button class="btn btn-primary" style="width: 100%;" onclick="document.getElementById('pkgInput').click()">
-            Choose App / Game File (.APK / .EXE / .ZIP)
+          <div class="card-title">Send Installer / Package</div>
+          <div class="item-meta" style="margin-bottom: 10px;">
+            Transfer .apk, .exe, .msi, or .zip packages directly into the target Downloads folder.
+          </div>
+          <button class="btn btn-secondary" style="width: 100%;" onclick="document.getElementById('pkgPicker').click()">
+            Choose Package File
           </button>
-          <input type="file" id="pkgInput" accept=".apk,.exe,.zip,.xapk,.msi" multiple hidden onchange="sendFiles(this.files); this.value='';" />
+          <input type="file" id="pkgPicker" accept=".apk,.exe,.msi,.zip,.xapk" multiple hidden onchange="sendBatch(this.files); this.value='';" />
         </div>
-      </div>
-
-      <div class="founder-tag" title="Built by Karan Nag">KaranDrop Ultra • Crafted by Karan Nag</div>
+      </section>
     </main>
 
-    <!-- Bottom App Navigation -->
-    <nav class="bottom-nav">
-      <button class="nav-btn active" id="nav-transfer" onclick="switchTab('transfer')">
-        <span class="nav-ico">⚡</span>
+    <nav class="tabbar">
+      <button class="tab-btn active" id="tab-transfer" onclick="openScreen('transfer')">
         <span>Transfer</span>
       </button>
-      <button class="nav-btn" id="nav-chat" onclick="switchTab('chat')">
-        <span class="nav-ico">💬</span>
+      <button class="tab-btn" id="tab-chat" onclick="openScreen('chat')">
         <span>Chat</span>
       </button>
-      <button class="nav-btn" id="nav-apps" onclick="switchTab('apps')">
-        <span class="nav-ico">🎮</span>
+      <button class="tab-btn" id="tab-apps" onclick="openScreen('apps')">
         <span>Apps & Games</span>
       </button>
     </nav>
   </div>
 
   <script>
-    // 1. UI Navigation
-    function switchTab(tabName) {
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById('tab-' + tabName).classList.add('active');
-      document.getElementById('nav-' + tabName).classList.add('active');
+    function openScreen(name) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      document.getElementById('tab-' + name).classList.add('active');
     }
 
-    // 2. Apps & Games Catalog
-    const APPS_CATALOG = [
-      { name: 'LocalSend', type: 'app', icon: '📡', desc: 'Fast local file transfer utility' },
-      { name: 'VLC Media Player', type: 'app', icon: '🎬', desc: 'Play MP3, MP4, MKV & lossless audio' },
-      { name: 'ZArchiver', type: 'app', icon: '📦', desc: 'Extract ZIP, RAR & 7z archives fast' },
-      { name: 'Retro Snake Arena', type: 'game', icon: '🐍', desc: 'Lightweight arcade reflex game' },
-      { name: 'Neon Brick Breaker', type: 'game', icon: '🧱', desc: 'Classic fast-paced block game' },
-      { name: '2048 Grid Rush', type: 'game', icon: '🔢', desc: 'Number puzzle strategy game' }
+    const ITEMS = [
+      { name: 'LocalSend', kind: 'app', note: 'Cross-platform local file transfer' },
+      { name: 'VLC Media Player', kind: 'app', note: 'Audio & video playback suite' },
+      { name: 'ZArchiver', kind: 'app', note: 'Archive extraction utility' },
+      { name: 'Arcade Snake', kind: 'game', note: 'Classic reflex arcade game' },
+      { name: 'Block Breaker', kind: 'game', note: 'Fast-paced arcade game' },
+      { name: '2048 Classic', kind: 'game', note: 'Tile merging number game' }
     ];
 
-    function renderApps() {
-      const q = (document.getElementById('appSearch').value || '').toLowerCase().trim();
-      const cat = document.getElementById('appCategory').value;
-      const grid = document.getElementById('appGrid');
-      const filtered = APPS_CATALOG.filter(item => {
-        const matchCat = cat === 'all' || item.type === cat;
-        const matchText = !q || item.name.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
-        return matchCat && matchText;
+    function renderItems() {
+      const q = (document.getElementById('filterInput').value || '').toLowerCase().trim();
+      const kind = document.getElementById('typeFilter').value;
+      const list = document.getElementById('catalogList');
+      const matches = ITEMS.filter(x => {
+        const okKind = kind === 'all' || x.kind === kind;
+        const okText = !q || x.name.toLowerCase().includes(q) || x.note.toLowerCase().includes(q);
+        return okKind && okText;
       });
 
-      grid.innerHTML = filtered.map(item => `
-        <div class="app-tile">
-          <div class="app-meta">
-            <div class="app-emblem">${item.icon}</div>
-            <div>
-              <div class="app-name">${item.name}</div>
-              <div class="app-desc">${item.desc}</div>
-            </div>
+      list.innerHTML = matches.map(x => `
+        <div class="catalog-item">
+          <div>
+            <div class="item-title">${x.name}</div>
+            <div class="item-meta">${x.note}</div>
           </div>
-          <button class="btn btn-ghost" style="padding: 8px 11px; font-size: 0.75rem;" onclick="document.getElementById('pkgInput').click()">
-            Send File
+          <button class="btn btn-secondary" style="padding: 8px 12px; font-size: 0.75rem;" onclick="document.getElementById('pkgPicker').click()">
+            Send
           </button>
         </div>
-      `).join('') || '<div class="app-desc">No matching apps or games found.</div>';
+      `).join('') || '<div class="item-meta">No items match your filter.</div>';
     }
-    renderApps();
+    renderItems();
 
-    // 3. PeerJS Setup with Remote STUN Support
-    const roomCode = String(Math.floor(1000 + Math.random() * 9000));
-    const peer = new Peer('kdrop-' + roomCode, {
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    const peer = new Peer('airlink-' + code, {
       config: {
         iceServers: [
           { urls: 'stun:stun.l.google.com:19302' },
@@ -723,277 +671,253 @@
       }
     });
 
-    let conn = null;
-    const CHUNK_SIZE = 256 * 1024; // 256KB turbo chunks
+    let activeConn = null;
+    const CHUNK = 256 * 1024;
 
     peer.on('open', () => {
-      document.getElementById('myCode').innerText = roomCode;
-      document.getElementById('statusSub').innerText = 'Ready • Share 4-digit ID to pair';
+      document.getElementById('localCode').innerText = code;
+      document.getElementById('netStatus').innerText = 'Ready to link devices';
     });
 
-    peer.on('connection', (incomingConn) => {
-      conn = incomingConn;
-      bindConnection();
+    peer.on('connection', (conn) => {
+      activeConn = conn;
+      wireConn();
     });
 
     peer.on('error', (err) => {
-      document.getElementById('statusSub').innerText = 'Error: ' + err.type;
+      document.getElementById('netStatus').innerText = 'Connection error: ' + err.type;
     });
 
-    function connectPeer() {
-      const code = document.getElementById('targetCodeInput').value.trim();
-      if (!code) return;
-      document.getElementById('statusSub').innerText = 'Connecting to ' + code + '...';
-      conn = peer.connect('kdrop-' + code, { reliable: true });
-      bindConnection();
+    function linkDevice() {
+      const target = document.getElementById('remoteCode').value.trim();
+      if (!target) return;
+      document.getElementById('netStatus').innerText = 'Linking with ' + target + '...';
+      activeConn = peer.connect('airlink-' + target, { reliable: true });
+      wireConn();
     }
 
-    function setOnlineState(online, text) {
-      const pill = document.getElementById('connPill');
-      const label = document.getElementById('connLabel');
-      pill.classList.toggle('online', online);
-      label.innerText = online ? 'Connected' : 'Offline';
-      if (text) document.getElementById('statusSub').innerText = text;
+    function setLinked(linked, msg) {
+      const chip = document.getElementById('connChip');
+      const text = document.getElementById('connText');
+      const ring = document.getElementById('pulseRing');
+      chip.classList.toggle('connected', linked);
+      ring.classList.toggle('active', linked);
+      text.innerText = linked ? 'Linked' : 'Standby';
+      if (msg) document.getElementById('netStatus').innerText = msg;
     }
 
-    function bindConnection() {
-      conn.on('open', () => {
-        setOnlineState(true, 'Connected • High-speed P2P active');
-        document.getElementById('connectBtn').disabled = true;
+    function wireConn() {
+      activeConn.on('open', () => {
+        setLinked(true, 'Devices linked • Ready for transfer');
+        document.getElementById('linkBtn').disabled = true;
       });
-
-      conn.on('data', (payload) => {
-        onDataReceived(payload);
-      });
-
-      conn.on('close', () => {
-        setOnlineState(false, 'Disconnected • Reconnect to continue');
-        document.getElementById('connectBtn').disabled = false;
+      activeConn.on('data', (packet) => handlePacket(packet));
+      activeConn.on('close', () => {
+        setLinked(false, 'Link closed');
+        document.getElementById('linkBtn').disabled = false;
       });
     }
 
-    // 4. Drag & Drop
-    const pickerBox = document.getElementById('pickerBox');
-    pickerBox.addEventListener('dragover', (e) => { e.preventDefault(); pickerBox.classList.add('drag'); });
-    pickerBox.addEventListener('dragleave', () => pickerBox.classList.remove('drag'));
-    pickerBox.addEventListener('drop', (e) => {
+    const dropArea = document.getElementById('dropArea');
+    dropArea.addEventListener('dragover', (e) => { e.preventDefault(); dropArea.classList.add('drag'); });
+    dropArea.addEventListener('dragleave', () => dropArea.classList.remove('drag'));
+    dropArea.addEventListener('drop', (e) => {
       e.preventDefault();
-      pickerBox.classList.remove('drag');
-      if (e.dataTransfer.files.length) sendFiles(e.dataTransfer.files);
+      dropArea.classList.remove('drag');
+      if (e.dataTransfer.files.length) sendBatch(e.dataTransfer.files);
     });
 
-    // 5. Direct Multi-File Sender (No ZIP bottleneck, clean per-batch reset)
-    async function sendFiles(fileList) {
-      if (!conn || !conn.open) {
-        alert('Pehle doosre device ko connect karein.');
+    async function sendBatch(fileList) {
+      if (!activeConn || !activeConn.open) {
+        alert('Link a target device first.');
         return;
       }
-
       const files = Array.from(fileList);
       if (!files.length) return;
 
       const batchId = Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-      const totalFiles = files.length;
-      const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
+      const count = files.length;
+      const totalBytes = files.reduce((s, f) => s + f.size, 0);
       let sentBytes = 0;
-      const t0 = performance.now();
+      const started = performance.now();
 
-      document.getElementById('queueList').innerHTML = '';
-      document.getElementById('mCount').innerText = `0 / ${totalFiles}`;
+      document.getElementById('transferLog').innerHTML = '';
+      document.getElementById('statFiles').innerText = `0 / ${count}`;
       document.getElementById('progressBar').style.width = '0%';
 
-      conn.send({ type: 'batch-init', batchId, totalFiles, totalBytes });
+      activeConn.send({ type: 'start-batch', batchId, count, totalBytes });
 
-      for (let i = 0; i < totalFiles; i++) {
-        const file = files[i];
-        addQueueRow(`${batchId}-${i}`, `${i + 1}. ${file.name}`, 'Sending...');
+      for (let i = 0; i < count; i++) {
+        const f = files[i];
+        const label = f.webkitRelativePath || f.name;
+        addLog(`${batchId}-${i}`, `${i + 1}. ${label}`, 'Sending');
 
-        conn.send({
-          type: 'file-start',
+        activeConn.send({
+          type: 'start-file',
           batchId,
           index: i,
-          name: file.name,
-          size: file.size,
-          mime: file.type || 'application/octet-stream'
+          name: f.name,
+          mime: f.type || 'application/octet-stream'
         });
 
-        let offset = 0;
-        while (offset < file.size) {
-          while (conn.dataChannel && conn.dataChannel.bufferedAmount > 12 * 1024 * 1024) {
+        let pos = 0;
+        while (pos < f.size) {
+          while (activeConn.dataChannel && activeConn.dataChannel.bufferedAmount > 12 * 1024 * 1024) {
             await new Promise(r => setTimeout(r, 8));
           }
+          const chunk = await f.slice(pos, pos + CHUNK).arrayBuffer();
+          activeConn.send(chunk);
+          pos += chunk.byteLength;
+          sentBytes += chunk.byteLength;
 
-          const slice = file.slice(offset, offset + CHUNK_SIZE);
-          const buf = await slice.arrayBuffer();
-          conn.send(buf);
-
-          offset += buf.byteLength;
-          sentBytes += buf.byteLength;
-
-          const elapsedSec = Math.max((performance.now() - t0) / 1000, 0.05);
-          const speedMBs = sentBytes / (1024 * 1024) / elapsedSec;
-          const remainingBytes = Math.max(totalBytes - sentBytes, 0);
-          const etaSec = speedMBs > 0.05 ? Math.ceil(remainingBytes / (1024 * 1024) / speedMBs) : 0;
+          const sec = Math.max((performance.now() - started) / 1000, 0.05);
+          const rate = sentBytes / (1024 * 1024) / sec;
+          const rem = Math.max(totalBytes - sentBytes, 0);
+          const eta = rate > 0.05 ? Math.ceil(rem / (1024 * 1024) / rate) : 0;
           const pct = totalBytes > 0 ? Math.min(100, Math.round((sentBytes / totalBytes) * 100)) : 100;
 
-          document.getElementById('mSpeed').innerText = speedMBs.toFixed(1) + ' MB/s';
-          document.getElementById('mEta').innerText = formatEta(etaSec);
+          document.getElementById('statRate').innerText = rate.toFixed(1) + ' MB/s';
+          document.getElementById('statEta').innerText = formatTime(eta);
           document.getElementById('progressBar').style.width = pct + '%';
         }
 
-        conn.send({ type: 'file-complete', batchId, index: i });
-        document.getElementById('mCount').innerText = `${i + 1} / ${totalFiles}`;
-        updateQueueRow(`${batchId}-${i}`, 'Sent');
+        activeConn.send({ type: 'end-file', batchId, index: i });
+        document.getElementById('statFiles').innerText = `${i + 1} / ${count}`;
+        setLogState(`${batchId}-${i}`, 'Sent');
       }
 
-      conn.send({ type: 'batch-complete', batchId });
-      document.getElementById('mEta').innerText = '00:00';
+      activeConn.send({ type: 'end-batch', batchId });
+      document.getElementById('statEta').innerText = '00:00';
       document.getElementById('progressBar').style.width = '100%';
     }
 
-    // 6. Direct Receiver (Saves every file directly to browser Downloads without ZIP)
-    let rxState = {
-      batchId: null,
-      totalFiles: 0,
-      completedFiles: 0,
+    let rx = {
+      count: 0,
+      done: 0,
       totalBytes: 0,
-      receivedBytes: 0,
-      startTime: 0,
-      currentFile: null,
-      chunks: []
+      gotBytes: 0,
+      started: 0,
+      file: null,
+      parts: []
     };
 
-    function onDataReceived(data) {
-      if (data && typeof data === 'object' && data.type) {
-        if (data.type === 'chat') {
-          appendChat(data.text, 'peer');
+    function handlePacket(packet) {
+      if (packet && typeof packet === 'object' && packet.type) {
+        if (packet.type === 'msg') {
+          addBubble(packet.text, 'in');
           return;
         }
-
-        if (data.type === 'batch-init') {
-          rxState = {
-            batchId: data.batchId,
-            totalFiles: data.totalFiles,
-            completedFiles: 0,
-            totalBytes: data.totalBytes || 1,
-            receivedBytes: 0,
-            startTime: performance.now(),
-            currentFile: null,
-            chunks: []
+        if (packet.type === 'start-batch') {
+          rx = {
+            count: packet.count,
+            done: 0,
+            totalBytes: packet.totalBytes || 1,
+            gotBytes: 0,
+            started: performance.now(),
+            file: null,
+            parts: []
           };
-          document.getElementById('queueList').innerHTML = '';
-          document.getElementById('mCount').innerText = `0 / ${data.totalFiles}`;
+          document.getElementById('transferLog').innerHTML = '';
+          document.getElementById('statFiles').innerText = `0 / ${packet.count}`;
           document.getElementById('progressBar').style.width = '0%';
           return;
         }
-
-        if (data.type === 'file-start') {
-          rxState.currentFile = data;
-          rxState.chunks = [];
-          addQueueRow(`${data.batchId}-${data.index}`, `${data.index + 1}. ${data.name}`, 'Saving...');
+        if (packet.type === 'start-file') {
+          rx.file = packet;
+          rx.parts = [];
+          addLog(`${packet.batchId}-${packet.index}`, `${packet.index + 1}. ${packet.name}`, 'Saving');
           return;
         }
-
-        if (data.type === 'file-complete') {
-          if (rxState.currentFile) {
-            const blob = new Blob(rxState.chunks, { type: rxState.currentFile.mime });
-            saveFileDirect(blob, rxState.currentFile.name);
-            rxState.completedFiles += 1;
-            document.getElementById('mCount').innerText = `${rxState.completedFiles} / ${rxState.totalFiles}`;
-            updateQueueRow(`${data.batchId}-${data.index}`, 'Saved');
+        if (packet.type === 'end-file') {
+          if (rx.file) {
+            const blob = new Blob(rx.parts, { type: rx.file.mime });
+            downloadDirect(blob, rx.file.name);
+            rx.done += 1;
+            document.getElementById('statFiles').innerText = `${rx.done} / ${rx.count}`;
+            setLogState(`${packet.batchId}-${packet.index}`, 'Saved');
           }
-          rxState.currentFile = null;
-          rxState.chunks = [];
+          rx.file = null;
+          rx.parts = [];
           return;
         }
-
-        if (data.type === 'batch-complete') {
-          document.getElementById('mEta').innerText = '00:00';
+        if (packet.type === 'end-batch') {
+          document.getElementById('statEta').innerText = '00:00';
           document.getElementById('progressBar').style.width = '100%';
           return;
         }
       }
 
-      // Binary chunk
-      rxState.chunks.push(data);
-      const bytes = data.byteLength || 0;
-      rxState.receivedBytes += bytes;
+      rx.parts.push(packet);
+      rx.gotBytes += packet.byteLength || 0;
+      const sec = Math.max((performance.now() - rx.started) / 1000, 0.05);
+      const rate = rx.gotBytes / (1024 * 1024) / sec;
+      const rem = Math.max(rx.totalBytes - rx.gotBytes, 0);
+      const eta = rate > 0.05 ? Math.ceil(rem / (1024 * 1024) / rate) : 0;
+      const pct = Math.min(100, Math.round((rx.gotBytes / rx.totalBytes) * 100));
 
-      const elapsedSec = Math.max((performance.now() - rxState.startTime) / 1000, 0.05);
-      const speedMBs = rxState.receivedBytes / (1024 * 1024) / elapsedSec;
-      const remBytes = Math.max(rxState.totalBytes - rxState.receivedBytes, 0);
-      const etaSec = speedMBs > 0.05 ? Math.ceil(remBytes / (1024 * 1024) / speedMBs) : 0;
-      const pct = Math.min(100, Math.round((rxState.receivedBytes / rxState.totalBytes) * 100));
-
-      document.getElementById('mSpeed').innerText = speedMBs.toFixed(1) + ' MB/s';
-      document.getElementById('mEta').innerText = formatEta(etaSec);
+      document.getElementById('statRate').innerText = rate.toFixed(1) + ' MB/s';
+      document.getElementById('statEta').innerText = formatTime(eta);
       document.getElementById('progressBar').style.width = pct + '%';
     }
 
-    function saveFileDirect(blob, filename) {
+    function downloadDirect(blob, filename) {
       const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
-    function formatEta(sec) {
+    function formatTime(sec) {
       const m = Math.floor(sec / 60);
       const s = sec % 60;
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
-    function addQueueRow(rowId, title, status) {
-      const list = document.getElementById('queueList');
-      const div = document.createElement('div');
-      div.className = 'queue-item';
-      div.id = 'row-' + rowId;
-      div.innerHTML = `<span class="queue-name">${escapeHtml(title)}</span><span class="queue-tag" id="tag-${rowId}">${status}</span>`;
-      list.prepend(div);
+    function addLog(id, name, state) {
+      const log = document.getElementById('transferLog');
+      const row = document.createElement('div');
+      row.className = 'log-row';
+      row.id = 'log-' + id;
+      row.innerHTML = `<span class="log-name">${esc(name)}</span><span class="log-state" id="st-${id}">${state}</span>`;
+      log.prepend(row);
     }
 
-    function updateQueueRow(rowId, status) {
-      const tag = document.getElementById('tag-' + rowId);
-      if (tag) tag.innerText = status;
+    function setLogState(id, state) {
+      const el = document.getElementById('st-' + id);
+      if (el) el.innerText = state;
     }
 
-    // 7. Chat Functions
-    function sendChat() {
-      const input = document.getElementById('chatInput');
-      const text = input.value.trim();
-      if (!text) return;
-      if (!conn || !conn.open) {
-        alert('Pehle device connect karein.');
+    function sendMessage() {
+      const inp = document.getElementById('msgInput');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      if (!activeConn || !activeConn.open) {
+        alert('Link a target device first.');
         return;
       }
-      conn.send({ type: 'chat', text });
-      appendChat(text, 'me');
-      input.value = '';
+      activeConn.send({ type: 'msg', text: txt });
+      addBubble(txt, 'out');
+      inp.value = '';
     }
 
-    function sendQuick(text) {
-      document.getElementById('chatInput').value = text;
-      sendChat();
-    }
-
-    function appendChat(text, who) {
-      const box = document.getElementById('chatMessages');
-      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    function addBubble(text, side) {
+      const stream = document.getElementById('msgStream');
+      const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const div = document.createElement('div');
-      div.className = 'msg ' + who;
-      div.innerHTML = `${escapeHtml(text)}<div class="msg-time">${now}</div>`;
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+      div.className = 'bubble ' + side;
+      div.innerHTML = `${esc(text)}<div class="bubble-time">${t}</div>`;
+      stream.appendChild(div);
+      stream.scrollTop = stream.scrollHeight;
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
+    function esc(v) {
+      return String(v).replace(/[&<>"']/g, c => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+      }[c]));
     }
   </script>
 </body>
